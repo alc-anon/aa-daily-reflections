@@ -1,13 +1,13 @@
 /*
  * Theme toggle — visible on load, fades out after 1.5s of inactivity
- * (script.js)
+ * (script.js), but not while its menu is open
  */
 .bd-mode-toggle {
   z-index: 1500;
   transition: opacity 0.5s ease;
 }
 
-.bd-mode-toggle.faded {
+.bd-mode-toggle.faded:not(:has(.dropdown-menu.show)) {
   opacity: 0;
   pointer-events: none;
 }
@@ -51,7 +51,7 @@
 
 /* CSS HACKS */
 h1#title {
-    margin-bottom: 16px;
+  margin-bottom: 16px;
 }
 
 /*
@@ -63,16 +63,15 @@ h1#title {
   height: 1em;
   vertical-align: -.125em;
   background-color: currentColor;
-  -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
 }
 
-.icon-prev       { -webkit-mask-image: url('../images/arrow-left-square.svg');  mask-image: url('../images/arrow-left-square.svg'); }
-.icon-next       { -webkit-mask-image: url('../images/arrow-right-square.svg'); mask-image: url('../images/arrow-right-square.svg'); }
-.icon-calendar   { -webkit-mask-image: url('../images/calendar3.svg');          mask-image: url('../images/calendar3.svg'); }
-.icon-random     { -webkit-mask-image: url('../images/dice-5.svg');             mask-image: url('../images/dice-5.svg'); }
-.icon-bell       { -webkit-mask-image: url('../images/bell.svg');               mask-image: url('../images/bell.svg'); }
-.icon-bell-fill  { -webkit-mask-image: url('../images/bell-fill.svg');          mask-image: url('../images/bell-fill.svg'); }
+.icon-prev      { mask-image: url('../images/arrow-left-square.svg'); }
+.icon-next      { mask-image: url('../images/arrow-right-square.svg'); }
+.icon-calendar  { mask-image: url('../images/calendar3.svg'); }
+.icon-random    { mask-image: url('../images/dice-5.svg'); }
+.icon-bell      { mask-image: url('../images/bell.svg'); }
+.icon-bell-fill { mask-image: url('../images/bell-fill.svg'); }
 
 /*
  * Base structure
@@ -118,9 +117,10 @@ body {
 
 /* While script.js changes the reflection, <main> isn't centred: it's placed
    from these (measured from the bottom of the header) and reaches down to the
-   footer, so the article doesn't move vertically while the footer eases. Whole-pixel heights, so a scroll
-   position pinned to the bottom of the page doesn't wobble against it; text
-   taller than <main> is clipped rather than overlapping the footer. */
+   footer, so the article doesn't move vertically while the footer eases.
+   Whole-pixel heights, so a scroll position pinned to the bottom of the page
+   doesn't wobble against it; text taller than <main> is clipped rather than
+   overlapping the footer. */
 @property --content-top {
   syntax: "<length>";
   inherits: false;
@@ -166,9 +166,9 @@ article {
 }
 
 .nav-date .nav-link {
-    color: var(--bs-secondary-color);
-    padding-left: 0;
-    padding-right: 0;
+  color: var(--bs-secondary-color);
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .nav-date .nav-link:hover,
@@ -238,14 +238,12 @@ li.date-nav-item .icon {
 }
 
 #music-icon {
-    vertical-align: 0;
-    -webkit-mask-image: url('../images/volume-off-alt.svg');
-    mask-image: url('../images/volume-off-alt.svg');
+  vertical-align: 0;
+  mask-image: url('../images/volume-off-alt.svg');
 }
 
 #music-icon.music-playing {
-    -webkit-mask-image: url('../images/volume-on-alt.svg');
-    mask-image: url('../images/volume-on-alt.svg');
+  mask-image: url('../images/volume-on-alt.svg');
 }
 
 /*
@@ -263,15 +261,10 @@ footer p#copyright {
 }
 
 
-/* Abbreviated nav labels — shown when full labels cause wrapping */
-.label-abbr { display: none; }
-.labels-abbreviated .label-full { display: none; }
-.labels-abbreviated .label-abbr { display: inline; }
-
-/* Abbreviated page title — shown when brand text overflows the navbar */
-#pageTitle .label-abbr { display: none; }
-#pageTitle.brand-abbreviated .label-full { display: none; }
-#pageTitle.brand-abbreviated .label-abbr { display: inline; }
+/* Short labels, used when the full ones would wrap (script.js fitLabels) */
+.label-abbr,
+.abbreviated .label-full { display: none; }
+.abbreviated .label-abbr { display: inline; }
 
 /* French titles are all-caps in the source data — normalize to sentence case */
 [lang="fr"] h1#title {

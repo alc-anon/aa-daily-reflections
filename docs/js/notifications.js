@@ -95,17 +95,6 @@
 
   // ---------------------------------------------------------------------- UI
 
-  function createBell() {
-    const btn = document.createElement('button');
-    btn.id = 'notify-toggle';
-    btn.type = 'button';
-    btn.className = 'lang-btn';
-    btn.innerHTML = '<span class="icon icon-bell" aria-hidden="true"></span>';
-    btn.addEventListener('click', openModal);
-    $('lang-toggle').insertBefore(btn, $('music-toggle')); // before the music button, if it's there yet
-    checkBrandAbbr(); // the bell widens the navbar's button row
-  }
-
   function updateBell() {
     const btn = $('notify-toggle');
     const on = isOn();
@@ -113,7 +102,7 @@
     btn.setAttribute('aria-pressed', on);
     btn.setAttribute('aria-label', label('notifyButton'));
     btn.title = label('notifyButton');
-    btn.firstChild.className = on ? 'icon icon-bell-fill' : 'icon icon-bell';
+    btn.firstElementChild.className = on ? 'icon icon-bell-fill' : 'icon icon-bell';
   }
 
   function renderDays(selected) {
@@ -222,17 +211,15 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    $('notify-form').addEventListener('submit', onSave);
-    $('notifyDisable').addEventListener('click', onDisable);
-    $('notifyTest').addEventListener('click', onTest);
-  });
+  // This script runs at the end of <body>, so the page's elements exist.
+  $('notify-toggle').hidden = false;
+  $('notify-toggle').addEventListener('click', openModal);
+  $('notify-form').addEventListener('submit', onSave);
+  $('notifyDisable').addEventListener('click', onDisable);
+  $('notifyTest').addEventListener('click', onTest);
 
-  // Fires on first load and on every language switch. The first one adds the
-  // bell: it can come before this script's DOMContentLoaded handler, but
-  // always after script.js has added the language buttons.
+  // Fires on first load and on every language switch.
   document.addEventListener('labelschange', () => {
-    if (!$('notify-toggle')) createBell();
     updateBell();
     if ($('notify-modal').classList.contains('show')) renderDays(selectedDays());
     sync();

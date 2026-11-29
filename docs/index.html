@@ -86,7 +86,18 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="headerNav">
-          <div id="lang-toggle" role="group" aria-label="Language" class="ms-auto"></div>
+          <div id="lang-toggle" role="group" aria-label="Language" class="ms-auto">
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="de">DE</button>
+            <button type="button" class="lang-btn" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="fr">FR</button>
+            <button type="button" class="lang-btn" data-lang="ja">JA</button>
+            <button type="button" class="lang-btn" data-lang="pt-br">PT-BR</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+            <!-- Shown by notifications.js and script.js when available -->
+            <button type="button" class="lang-btn" id="notify-toggle" hidden><span class="icon icon-bell" aria-hidden="true"></span></button>
+            <button type="button" class="lang-btn" id="music-toggle" aria-label="Play music" hidden><span class="icon" id="music-icon" aria-hidden="true"></span></button>
+          </div>
         </div>
       </nav>
       <div class="date-nav-bar">
