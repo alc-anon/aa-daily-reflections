@@ -223,14 +223,16 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    createBell();
     $('notify-form').addEventListener('submit', onSave);
     $('notifyDisable').addEventListener('click', onDisable);
     $('notifyTest').addEventListener('click', onTest);
   });
 
-  // Fires on first load and on every language switch.
+  // Fires on first load and on every language switch. The first one adds the
+  // bell: it can come before this script's DOMContentLoaded handler, but
+  // always after script.js has added the language buttons.
   document.addEventListener('labelschange', () => {
+    if (!$('notify-toggle')) createBell();
     updateBell();
     if ($('notify-modal').classList.contains('show')) renderDays(selectedDays());
     sync();

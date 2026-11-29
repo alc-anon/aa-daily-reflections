@@ -320,46 +320,63 @@ function fadeArticleIn(shift) {
     { duration: reducedMotion() ? 0 : ARTICLE_IN_MS, easing: 'ease', fill: 'forwards' });
 }
 
-// Meanwhile <main> eases from its current height to the new content's height
-// over the whole fade-out + fade-in. Everything below it follows through
-// normal layout: the footer moves, the page and its shadow grow or shrink,
-// and if the page gets too short for the scroll position, the browser pulls
-// the scroll position up along with it.
+// Meanwhile <main> is placed so the article never moves vertically: its top
+// stays where the old text is until the text is swapped, then where the new
+// text settles. Its bottom reaches down to the footer and eases from the
+// footer's old position to its new one over the whole fade-out + fade-in.
+// Everything else follows through normal layout: the page and its shadow grow
+// or shrink, and if the page gets too short for the scroll position, the
+// browser pulls it up along with it.
 const CONTENT_RESIZE_MS = ARTICLE_OUT_MS + ARTICLE_IN_MS;
 let resizeAnimation = null;
 
+// The top of <main> and of the footer, measured from the bottom of the header.
+function contentEdges() {
+  const headerBottom = document.querySelector('header').getBoundingClientRect().bottom;
+  return {
+    top: document.querySelector('main').getBoundingClientRect().top - headerBottom,
+    bottom: document.querySelector('footer').getBoundingClientRect().top - headerBottom,
+  };
+}
+
 function startContentResize(entry) {
   if (reducedMotion()) return;
+  const container = document.querySelector('.cover-container');
   const main = document.querySelector('main');
   const old = currentContent();
 
   // Read these before stopping a resize that's still running, so a quick
   // second navigation carries on from what's on screen.
-  const fromHeight = main.getBoundingClientRect().height;
+  const from = contentEdges();
   const scroll = window.scrollY;
   if (resizeAnimation) resizeAnimation.cancel();
-  main.classList.remove('resizing');
+  container.classList.remove('resizing');
 
-  // The new content's height: apply it, measure, and put the old content
-  // back. This is synchronous, so it's never painted.
+  // Where the new content settles: apply it, measure, and put the old
+  // content back. This is synchronous, so it's never painted.
   updateContent(entry);
-  const toHeight = main.getBoundingClientRect().height;
+  const to = contentEdges();
   updateContent(old);
 
-  // While .resizing is set, style.css sizes <main> from --content-height.
-  main.classList.add('resizing');
-  const animation = main.animate(
-    [{ '--content-height': fromHeight + 'px' }, { '--content-height': toHeight + 'px' }],
-    { duration: CONTENT_RESIZE_MS, easing: 'ease-in-out', fill: 'forwards' }
-  );
+  // While .resizing is set, style.css places <main> from these. The top
+  // jumps when the text is swapped (the article is invisible then); the
+  // bottom eases throughout.
+  const swap = ARTICLE_OUT_MS / CONTENT_RESIZE_MS;
+  container.classList.add('resizing');
+  const animation = main.animate([
+    { '--content-top': from.top + 'px', '--content-bottom': from.bottom + 'px', easing: 'ease-in-out' },
+    { '--content-top': from.top + 'px', offset: swap },
+    { '--content-top': to.top + 'px', offset: swap },
+    { '--content-top': to.top + 'px', '--content-bottom': to.bottom + 'px' },
+  ], { duration: CONTENT_RESIZE_MS, fill: 'forwards' });
   animation.onfinish = function () {
-    main.classList.remove('resizing');
+    container.classList.remove('resizing');
     animation.cancel();
   };
   resizeAnimation = animation;
 
   // Measuring gave the page its natural height for a moment, which may have
-  // pulled the scroll position up. The animation holds the old height again,
+  // pulled the scroll position up. The animation holds the old layout again,
   // so put the scroll position back.
   window.scrollTo({ top: scroll, behavior: 'instant' });
 
