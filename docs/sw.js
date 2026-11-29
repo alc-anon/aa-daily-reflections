@@ -1,11 +1,11 @@
 // Minimal service worker: makes the site installable and lets previously
-// visited pages/data work offline. The site's own files are network-first, so
-// content is never stale when online and the cache is only a fallback.
-// Files from the CDNs have the version in their URL and never change, so
-// they're served from the cache once we have them.
-// Bump to clear old caches, e.g. v2 dropped responses cached without CORS.
-var CACHE = 'aa-daily-v2';
-var CDN_HOSTS = ['cdn.jsdelivr.net'];
+// visited pages/data work offline. Network-first, so content is never stale
+// when online; the cache is only a fallback. (The CDN files never change and
+// the browser's own HTTP cache already keeps them, so they need nothing more.)
+// Only complete, readable responses are cached: an opaque (no-cors) copy, e.g.
+// from the browser preloading the page, can't be used by the page's CORS
+// requests. Bump the name to clear old caches; v3 drops such copies.
+var CACHE = 'aa-daily-v3';
 
 self.addEventListener('install', function () {
   self.skipWaiting();
@@ -26,29 +26,18 @@ self.addEventListener('fetch', function (event) {
   // Range requests (audio streaming) can't be cached as full responses.
   if (req.headers.has('range')) return;
 
-  var fromCdn = CDN_HOSTS.indexOf(new URL(req.url).hostname) !== -1;
-  event.respondWith(fromCdn ? cacheFirst(req) : networkFirst(req));
+  event.respondWith(
+    fetch(req).then(function (res) {
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req, { ignoreSearch: req.mode === 'navigate' });
+    })
+  );
 });
-
-function networkFirst(req) {
-  return fetch(req).then(function (res) { return save(req, res); }).catch(function () {
-    return caches.match(req, { ignoreSearch: req.mode === 'navigate' });
-  });
-}
-
-function cacheFirst(req) {
-  return caches.match(req).then(function (cached) {
-    return cached || fetch(req).then(function (res) { return save(req, res); });
-  });
-}
-
-function save(req, res) {
-  if (res.ok || res.type === 'opaque') {
-    var copy = res.clone();
-    caches.open(CACHE).then(function (c) { c.put(req, copy); });
-  }
-  return res;
-}
 
 // ---------------------------------------------------------------------------
 // Daily reminders, sent by the Cloudflare Worker in /worker. The push only
