@@ -8,6 +8,7 @@ let songInURL = parseSongParam(); // 1-based song index; null unless ?song= was 
 // Each data file is downloaded and parsed once per visit, then reused, so
 // moving between days doesn't fetch the whole year's reflections again.
 const jsonFiles = new Map();
+const fadeTimer = 750;
 
 function loadJSON(url) {
   if (!jsonFiles.has(url)) {
@@ -24,8 +25,8 @@ function loadJSON(url) {
 
 // Start downloading what the first render needs straight away, without
 // waiting for the rest of the page's scripts.
-loadJSON(`data/labels-${currentLang}.json`).catch(() => {});
-loadJSON(`data/reflections-${currentLang}.json`).catch(() => {});
+loadJSON(`data/labels-${currentLang}.json`).catch(() => { });
+loadJSON(`data/reflections-${currentLang}.json`).catch(() => { });
 
 document.addEventListener('DOMContentLoaded', () => {
   const datePicker = document.getElementById('date-picker');
@@ -93,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const showModeToggle = () => {
     modeToggle.classList.remove('faded');
     clearTimeout(fadeTimer);
-    fadeTimer = setTimeout(() => modeToggle.classList.add('faded'), 1500);
+    fadeTimer = setTimeout(() => modeToggle.classList.add('faded'), fadeTimer);
   };
   showModeToggle();
   for (const type of ['pointermove', 'pointerdown', 'keydown']) {
@@ -300,7 +301,7 @@ function showReflection(entry, direction) {
   articleAnimation.finished.then(() => {
     updateContent(entry);
     articleAnimation = fadeArticleIn(-shift);
-  }, () => {}); // cancelled by a newer change, which shows its own content
+  }, () => { }); // cancelled by a newer change, which shows its own content
 
   // The footer text only changes with the language; fade it with the article.
   if (old.copyright !== (entry.copyright || '')) {
@@ -410,7 +411,7 @@ function playMusicOnFirstInteraction() {
   const events = ['click', 'keydown', 'touchstart'];
   const handler = () => {
     events.forEach((type) => document.removeEventListener(type, handler));
-    if (audioPlayer.paused && !musicPausedByUser()) playMusic().catch(() => {});
+    if (audioPlayer.paused && !musicPausedByUser()) playMusic().catch(() => { });
   };
   events.forEach((type) => document.addEventListener(type, handler));
 }
