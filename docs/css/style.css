@@ -1,0 +1,313 @@
+/*
+ * Theme toggle — visible on load, fades out after 1.5s of inactivity
+ * (script.js)
+ */
+.bd-mode-toggle {
+  z-index: 1500;
+  transition: opacity 0.5s ease;
+}
+
+.bd-mode-toggle.faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bi {
+  fill: currentColor;
+}
+
+.bd-mode-toggle .bi {
+  width: 1em;
+  height: 1em;
+}
+
+.bd-mode-toggle .dropdown-menu .active .bi {
+  display: block !important;
+}
+
+.dropdown-item.active, .dropdown-item:active {
+  background-color: #5a23c8;
+}
+
+/* Violet buttons (theme toggle, reminder dialog) */
+.btn-bd-primary {
+  --bd-violet-bg: #712cf9;
+  --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
+  --bs-btn-font-weight: 600;
+  --bs-btn-color: var(--bs-white);
+  --bs-btn-bg: var(--bd-violet-bg);
+  --bs-btn-border-color: var(--bd-violet-bg);
+  --bs-btn-hover-color: var(--bs-white);
+  --bs-btn-hover-bg: #6528e0;
+  --bs-btn-hover-border-color: #6528e0;
+  --bs-btn-focus-shadow-rgb: var(--bd-violet-rgb);
+  --bs-btn-active-color: var(--bs-btn-hover-color);
+  --bs-btn-active-bg: #5a23c8;
+  --bs-btn-active-border-color: #5a23c8;
+  --bs-btn-disabled-color: var(--bs-white);
+  --bs-btn-disabled-bg: var(--bd-violet-bg);
+  --bs-btn-disabled-border-color: var(--bd-violet-bg);
+}
+
+/* CSS HACKS */
+h1#title {
+    margin-bottom: 16px;
+}
+
+/*
+ * Icons: SVGs from images/, used as masks so they're drawn in the text colour.
+ */
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -.125em;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.icon-prev       { -webkit-mask-image: url('../images/arrow-left-square.svg');  mask-image: url('../images/arrow-left-square.svg'); }
+.icon-next       { -webkit-mask-image: url('../images/arrow-right-square.svg'); mask-image: url('../images/arrow-right-square.svg'); }
+.icon-calendar   { -webkit-mask-image: url('../images/calendar3.svg');          mask-image: url('../images/calendar3.svg'); }
+.icon-random     { -webkit-mask-image: url('../images/dice-5.svg');             mask-image: url('../images/dice-5.svg'); }
+.icon-bell       { -webkit-mask-image: url('../images/bell.svg');               mask-image: url('../images/bell.svg'); }
+.icon-bell-fill  { -webkit-mask-image: url('../images/bell-fill.svg');          mask-image: url('../images/bell-fill.svg'); }
+
+/*
+ * Base structure
+ */
+
+/* The article's slide animations (script.js) briefly move it past
+   the viewport edge. Clip that so it never creates horizontal scroll, which
+   otherwise lets a leftward swipe pan the whole page. `clip` (unlike `hidden`)
+   doesn't turn html/body into scroll containers; `hidden` is the fallback. */
+html,
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Always show the vertical scrollbar (disabled when there's nothing to
+   scroll), so the layout width doesn't change (and e.g. re-wrap the navbar)
+   when a reflection is long enough to scroll, and the page shadow always
+   meets the scrollbar. No effect where scrollbars overlay the content.
+   Scroll anchoring is off: the content is replaced wholesale on navigation,
+   and the scroll position should only change when the page gets too short. */
+html {
+  overflow-y: scroll;
+  overflow-anchor: none;
+}
+
+/* The scrollbar never goes away, so undo the padding Bootstrap adds to <body>
+   to stand in for it while a modal is open. */
+body.modal-open {
+  padding-right: 0 !important;
+}
+
+body {
+  min-height: 100vh;
+  /* Native horizontal panning isn't needed; swipes are handled in JS. */
+  touch-action: pan-y pinch-zoom;
+}
+
+[data-bs-theme="dark"] body {
+  text-shadow: 0 .05rem .1rem rgba(0, 0, 0, .5);
+  box-shadow: inset 0 0 5rem rgba(0, 0, 0, .5);
+}
+
+/* While script.js eases <main> to a new height. Whole pixels, so a scroll
+   position pinned to the bottom of the page doesn't wobble against it; text
+   taller than <main> is clipped rather than overlapping the footer. */
+@property --content-height {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+main.resizing {
+  height: round(var(--content-height), 1px);
+  overflow-y: clip;
+}
+
+.cover-container {
+  max-width: 42em;
+}
+
+
+/* Hidden until script.js fades in the first reflection. */
+article {
+  opacity: 0;
+}
+
+
+/*
+ * Date navigation
+ */
+
+.date-nav-bar {
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+  margin: 0 -1rem 1rem -1rem;
+  padding: 0 1rem;
+}
+
+.nav-date .nav-link {
+    color: var(--bs-secondary-color);
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.nav-date .nav-link:hover,
+.nav-date .nav-link:focus {
+  color: var(--bs-emphasis-color);
+}
+
+li.date-nav-item {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+li.date-nav-item .icon {
+  margin-left: 0.25rem;
+}
+
+
+/*
+ * Language toggle
+ */
+
+#lang-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lang-btn {
+  background: none;
+  border: none;
+  border-bottom: .25rem solid transparent;
+  padding: .25rem 0;
+  font-weight: 700;
+  font-size: .875rem;
+  white-space: nowrap; /* keep "PT-BR" from breaking at the hyphen */
+  color: var(--bs-secondary-color);
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+
+.lang-btn:hover,
+.lang-btn:focus {
+  color: var(--bs-body-color);
+  border-bottom-color: var(--bs-secondary-color);
+}
+
+.lang-btn.active {
+  color: var(--bs-emphasis-color);
+  border-bottom-color: var(--bs-emphasis-color);
+}
+
+/* Icon buttons (reminders, music) next to the languages */
+#notify-toggle,
+#music-toggle {
+  color: var(--bs-secondary-color);
+  border-bottom: none;
+}
+
+#notify-toggle .icon {
+  vertical-align: 0;
+}
+
+#notify-toggle:hover,
+#notify-toggle.active,
+#music-toggle:hover {
+  color: var(--bs-emphasis-color);
+}
+
+#music-icon {
+    vertical-align: 0;
+    -webkit-mask-image: url('../images/volume-off-alt.svg');
+    mask-image: url('../images/volume-off-alt.svg');
+}
+
+#music-icon.music-playing {
+    -webkit-mask-image: url('../images/volume-on-alt.svg');
+    mask-image: url('../images/volume-on-alt.svg');
+}
+
+/*
+ * Reflection
+ */
+figcaption.blockquote-footer {
+  padding-top: 0.5rem;
+}
+
+/*
+ * Footer
+ */
+footer p#copyright {
+  margin-bottom: 0;
+}
+
+
+/* Abbreviated nav labels — shown when full labels cause wrapping */
+.label-abbr { display: none; }
+.labels-abbreviated .label-full { display: none; }
+.labels-abbreviated .label-abbr { display: inline; }
+
+/* Abbreviated page title — shown when brand text overflows the navbar */
+#pageTitle .label-abbr { display: none; }
+#pageTitle.brand-abbreviated .label-full { display: none; }
+#pageTitle.brand-abbreviated .label-abbr { display: inline; }
+
+/* French titles are all-caps in the source data — normalize to sentence case */
+[lang="fr"] h1#title {
+  text-transform: lowercase;
+}
+
+[lang="fr"] h1#title::first-letter {
+  text-transform: capitalize;
+}
+
+/* Reminder settings */
+#notify-modal .modal-content {
+  text-shadow: none;
+}
+
+.notify-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.notify-days .btn {
+  flex: 1 0 3.25rem;
+}
+
+/* When the seven days don't fit on one row (7 × 3.25rem + 6 gaps = 25rem),
+   put Monday–Friday on the top row and Saturday & Sunday on the bottom row,
+   whatever the locale's first day of the week. */
+#notify-fields {
+  container-type: inline-size;
+}
+
+@container (width < 25rem) {
+  .notify-days {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+  }
+
+  .notify-days .btn {
+    grid-column: span 2;
+  }
+
+  .notify-days .btn[data-day="6"] {
+    grid-column: span 5;
+    order: 1;
+  }
+
+  .notify-days .btn[data-day="0"] {
+    grid-column: span 5;
+    order: 2;
+  }
+}

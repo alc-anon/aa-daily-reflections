@@ -1,0 +1,23 @@
+name = "aa-daily-notify"
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
+
+# Check for due reminders every minute.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# Comma-separated list of origins allowed to call the API (your GitHub Pages
+# origin, plus local dev servers if you want to test against them).
+ALLOWED_ORIGINS = "https://alc-anon.github.io,http://localhost:8080,http://127.0.0.1:8080"
+# Contact for push services (RFC 8292). A mailto: or https: URL.
+VAPID_SUBJECT = "https://alc-anon.github.io/aa-daily-reflections/"
+
+# Secrets (set with `npx wrangler secret put VAPID_PRIVATE_JWK`):
+#   VAPID_PRIVATE_JWK — JSON Web Key from `npm run vapid`
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aa-daily-notify"
+database_id = "8dba9b86-62e1-40d4-8e95-97937d6f088f"
+migrations_dir = "migrations"

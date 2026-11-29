@@ -190,6 +190,35 @@ Each module has focused responsibilities:
 - **Parsers**: Transform API responses into clean data
 - **Main class**: Orchestrates everything together
 
+## 🌐 Web App
+
+This repository also contains a web app for reading the reflections, served
+from `docs/` with GitHub Pages. It's plain HTML, CSS and JavaScript (Bootstrap
+from a CDN), with no build step.
+
+- **Reading**: today's reflection in 7 languages (EN, DE, ES, FR, JA, PT-BR,
+  RU); previous/next, a date picker, random, arrow keys and swipes. The
+  reflection data is in `docs/data/`.
+- **Installable**: `docs/sw.js` makes it installable and lets visited pages
+  work offline.
+- **Daily reminders**: from the bell button, users choose a time and weekdays
+  and get a notification with that day's reflection title. GitHub Pages can't
+  run code on a schedule, so a Cloudflare Worker in [`worker/`](worker/README.md)
+  stores subscriptions and sends the Web Push messages.
+
+| File | What it does |
+| ---- | ------------ |
+| `docs/index.html` | Page markup, including the reminder settings dialog |
+| `docs/js/script.js` | Navigation, language switching, content transitions, music |
+| `docs/js/notifications.js` | Reminder settings and push subscription |
+| `docs/sw.js` | Offline caching; shows reminder notifications |
+| `docs/css/style.css` | Styles |
+| `docs/data/labels-*.json` | Interface text for each language |
+
+To try it locally, serve `docs/` over HTTP, for example with
+`python3 -m http.server 8080 --directory docs`. Reminders also work from
+`http://localhost:8080`, which the worker allows.
+
 ## 🔧 Development
 
 ```bash

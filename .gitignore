@@ -14,3 +14,8 @@ coverage/
 .idea/
 *.tgz
 *.tar.gz
+docs/data/*.csv
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
