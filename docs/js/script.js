@@ -1,4 +1,6 @@
-const LANGUAGES = [...document.querySelectorAll('#lang-toggle [data-lang]')].map((btn) => btn.dataset.lang);
+// The same as the language buttons in index.html. This script runs in <head>,
+// before those exist, so it can't read them.
+const LANGUAGES = ['en', 'de', 'es', 'fr', 'ja', 'pt-br', 'ru'];
 
 let currentLang = parseLangParam() || localStorage.getItem('aa-lang') || 'en';
 document.documentElement.lang = currentLang;
@@ -373,11 +375,8 @@ function initMusic() {
     if (songInURL > files.length) songInURL = null;
     const index = songInURL ? songInURL - 1 : Math.floor(Math.random() * files.length);
 
-    // Download the track only once it actually plays (not at all if the
-    // user has paused music, or until autoplay is allowed).
+    trackURL = files[index];
     audioPlayer = new Audio();
-    audioPlayer.preload = 'none';
-    audioPlayer.src = files[index];
     audioPlayer.loop = true;
     audioPlayer.volume = 0.3;
 
@@ -395,23 +394,42 @@ function initMusic() {
     });
 
     // Autoplay unless the user paused it last time. If the browser blocks
-    // autoplay, start on the first interaction instead.
+    // autoplay, start on an interaction instead.
     showMusicPlaying(false);
-    if (!musicPausedByUser()) playMusic().catch(playMusicOnFirstInteraction);
+    if (!musicPausedByUser()) playMusic().catch(playMusicOnInteraction);
   }).catch((err) => console.error('Music unavailable:', err.message));
 }
 
 const musicPausedByUser = () => localStorage.getItem(MUSIC_PAUSED_KEY) === 'true';
 
+// The whole track is downloaded before it plays, rather than streamed, so the
+// service worker keeps a copy and it plays offline too. Nothing is downloaded
+// unless music is meant to play.
+let trackURL = null;
+let trackLoaded = null;
+
 function playMusic() {
-  return audioPlayer.play().then(() => showMusicPlaying(true));
+  trackLoaded ??= fetch(trackURL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status} for ${trackURL}`);
+      return response.blob();
+    })
+    .then((blob) => { audioPlayer.src = URL.createObjectURL(blob); })
+    .catch((err) => {
+      trackLoaded = null; // try again next time, e.g. once back online
+      throw err;
+    });
+  return trackLoaded.then(() => audioPlayer.play()).then(() => showMusicPlaying(true));
 }
 
-function playMusicOnFirstInteraction() {
+// Tries on every interaction until the music plays: the first may come before
+// the track has finished downloading, or while offline.
+function playMusicOnInteraction() {
   const events = ['click', 'keydown', 'touchstart'];
+  const stop = () => events.forEach((type) => document.removeEventListener(type, handler));
   const handler = () => {
-    events.forEach((type) => document.removeEventListener(type, handler));
-    if (audioPlayer.paused && !musicPausedByUser()) playMusic().catch(() => { });
+    if (!audioPlayer.paused || musicPausedByUser()) return stop();
+    playMusic().then(stop, () => { });
   };
   events.forEach((type) => document.addEventListener(type, handler));
 }
