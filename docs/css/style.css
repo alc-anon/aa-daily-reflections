@@ -1,6 +1,6 @@
 /*
- * Theme toggle — visible on load, fades out after 1.5s of inactivity
- * (script.js), but not while its menu is open
+ * Theme toggle — visible on load, fades out after a moment of inactivity
+ * (MODE_TOGGLE_FADE_MS in script.js), but not while its menu is open
  */
 .bd-mode-toggle {
   z-index: 1500;

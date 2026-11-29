@@ -193,27 +193,39 @@ Each module has focused responsibilities:
 ## 🌐 Web App
 
 This repository also contains a web app for reading the reflections, served
-from `docs/` with GitHub Pages. It's plain HTML, CSS and JavaScript (Bootstrap
-from a CDN), with no build step.
+from `docs/` with GitHub Pages (the `gh-pages` branch). It's plain HTML, CSS
+and JavaScript (Bootstrap from a CDN), with no build step.
 
 - **Reading**: today's reflection in 7 languages (EN, DE, ES, FR, JA, PT-BR,
   RU); previous/next, a date picker, random, arrow keys and swipes. The
-  reflection data is in `docs/data/`.
+  reflection data is in `docs/data/`; each language's file is downloaded once
+  per visit and reused.
+- **Transitions**: the article slides and fades between days without moving
+  vertically, while the footer eases to its new position (all with
+  `element.animate()` in `script.js`; reduced motion just swaps the text).
 - **Installable**: `docs/sw.js` makes it installable and lets visited pages
   work offline.
 - **Daily reminders**: from the bell button, users choose a time and weekdays
   and get a notification with that day's reflection title. GitHub Pages can't
   run code on a schedule, so a Cloudflare Worker in [`worker/`](worker/README.md)
   stores subscriptions and sends the Web Push messages.
+- **Music**: optional background music (`docs/media/`, listed in
+  `docs/data/music.json`, credits in `docs/media/CREDITS.md`). A track is only
+  downloaded once it plays.
 
 | File | What it does |
 | ---- | ------------ |
-| `docs/index.html` | Page markup, including the reminder settings dialog |
-| `docs/js/script.js` | Navigation, language switching, content transitions, music |
+| `docs/index.html` | Page markup, including the buttons and the reminder settings dialog |
+| `docs/js/script.js` | Navigation, language switching, label fitting, transitions, music |
 | `docs/js/notifications.js` | Reminder settings and push subscription |
 | `docs/sw.js` | Offline caching; shows reminder notifications |
 | `docs/css/style.css` | Styles |
-| `docs/data/labels-*.json` | Interface text for each language |
+| `docs/data/labels-*.json` | Interface text for each language (`<key>-abbr` is a short version used when the full one doesn't fit) |
+| `docs/images/` | Icons, drawn in the text colour as CSS masks |
+
+The service worker is network-first and only caches complete, readable
+responses, so it can never serve a stale or unusable copy while online. If you
+change what it caches, bump `CACHE` in `sw.js` so old caches are deleted.
 
 To try it locally, serve `docs/` over HTTP, for example with
 `python3 -m http.server 8080 --directory docs`. Reminders also work from

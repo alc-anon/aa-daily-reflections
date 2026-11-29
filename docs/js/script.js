@@ -8,7 +8,6 @@ let songInURL = parseSongParam(); // 1-based song index; null unless ?song= was 
 // Each data file is downloaded and parsed once per visit, then reused, so
 // moving between days doesn't fetch the whole year's reflections again.
 const jsonFiles = new Map();
-const fadeTimer = 750;
 
 function loadJSON(url) {
   if (!jsonFiles.has(url)) {
@@ -25,8 +24,8 @@ function loadJSON(url) {
 
 // Start downloading what the first render needs straight away, without
 // waiting for the rest of the page's scripts.
-loadJSON(`data/labels-${currentLang}.json`).catch(() => { });
-loadJSON(`data/reflections-${currentLang}.json`).catch(() => { });
+loadJSON(`data/labels-${currentLang}.json`).catch(() => {});
+loadJSON(`data/reflections-${currentLang}.json`).catch(() => {});
 
 document.addEventListener('DOMContentLoaded', () => {
   const datePicker = document.getElementById('date-picker');
@@ -87,14 +86,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('popstate', () => setCurrentDate(parseDateParam() || new Date(), null, false));
 
-  // Theme toggle: shown on any input, fades after 1.5s without any
-  // (style.css keeps it shown while its menu is open).
+  // Theme toggle: shown on any input, fades after MODE_TOGGLE_FADE_MS
+  // without any (style.css keeps it shown while its menu is open).
+  const MODE_TOGGLE_FADE_MS = 750;
   const modeToggle = document.querySelector('.bd-mode-toggle');
   let fadeTimer = null;
   const showModeToggle = () => {
     modeToggle.classList.remove('faded');
     clearTimeout(fadeTimer);
-    fadeTimer = setTimeout(() => modeToggle.classList.add('faded'), fadeTimer);
+    fadeTimer = setTimeout(() => modeToggle.classList.add('faded'), MODE_TOGGLE_FADE_MS);
   };
   showModeToggle();
   for (const type of ['pointermove', 'pointerdown', 'keydown']) {
