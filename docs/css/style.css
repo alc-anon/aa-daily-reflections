@@ -104,8 +104,12 @@ body.modal-open {
   padding-right: 0 !important;
 }
 
+/* dvh is the height actually visible. vh is the largest it could be, which in
+   the installed Android app can include the system bars after a reload and
+   push the footer off screen. vh stays as the fallback for older browsers. */
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   /* Native horizontal panning isn't needed; swipes are handled in JS. */
   touch-action: pan-y pinch-zoom;
 }
