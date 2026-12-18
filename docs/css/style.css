@@ -5,6 +5,8 @@
 .bd-mode-toggle {
   z-index: 1500;
   transition: opacity 0.5s ease;
+  /* Above the system navigation bar (see viewport-fit in body below) */
+  translate: 0 calc(-1 * env(safe-area-inset-bottom));
 }
 
 .bd-mode-toggle.faded:not(:has(.dropdown-menu.show)) {
@@ -104,12 +106,15 @@ body.modal-open {
   padding-right: 0 !important;
 }
 
-/* dvh is the height actually visible. vh is the largest it could be, which in
-   the installed Android app can include the system bars after a reload and
-   push the footer off screen. vh stays as the fallback for older browsers. */
+/* viewport-fit=cover (index.html) always draws the page under the system bars.
+   Otherwise the installed Android app sizes the page below the status bar at
+   launch but under it after a reload, pushing the footer off screen. The
+   padding keeps the content clear of the bars (it's zero where there are none). */
 body {
   min-height: 100vh;
   min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
   /* Native horizontal panning isn't needed; swipes are handled in JS. */
   touch-action: pan-y pinch-zoom;
 }
